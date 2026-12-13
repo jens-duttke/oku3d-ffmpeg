@@ -1,7 +1,10 @@
 #!/bin/bash
 set -xe
 cd "$(dirname "$0")"
+# The variant the workflow builds, before vars.sh replaces it with dl's.
+BUILD_VARIANT="${VARIANT:-}"
 source util/vars.sh dl only
+source util/oku3d.sh
 
 if docker info -f "{{println .SecurityOptions}}" | grep rootless >/dev/null 2>&1; then
     UIDARGS=()
@@ -17,6 +20,7 @@ trap "rm -rf -- '$DL_SCRIPT_DIR'" EXIT
 mkdir -p "${PWD}"/.cache/downloads
 
 for STAGE in scripts.d/*.sh scripts.d/*/*.sh; do
+	oku3d_stage_fetched "$BUILD_VARIANT" "$STAGE" || continue
 	STAGENAME="$(basename "$STAGE" | sed 's/.sh$//')"
 
 	cat <<-EOF >"${DL_SCRIPT_DIR}/${STAGENAME}.sh"

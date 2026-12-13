@@ -75,6 +75,22 @@ oku3d_stage_key() {
     fi
 }
 
+# Whether download.sh fetches the source of stage script "$2" for a build
+# of variant "$1". One the policy drops for every target the lgpl-oku3d
+# variants are built for is never fetched: no build would use it, and a
+# source host refusing CI runners - svn.xvid.org for xvid since
+# 2026-12-13 - would otherwise fail every build whose download cache
+# misses.
+oku3d_stage_fetched() {
+    local variant="$1" key target
+    [[ $variant == *oku3d* ]] || return 0
+    key="$(oku3d_stage_key "$2")"
+    for target in win64 linux64 linuxarm64 macosarm64; do
+        [[ "$(TARGET="$target" oku3d_stage_role "$key")" != drop ]] && return 0
+    done
+    return 1
+}
+
 # Applies the policy to the stage script just sourced from "$SELF".
 # Called by generate.sh right after each `source` of a stage script, so
 # the stage's own ffbuild_enabled and ffbuild_configure are the ones it

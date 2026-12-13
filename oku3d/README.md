@@ -170,6 +170,9 @@ git merge upstream/master
 
 A stage upstream adds is dropped until `util/oku3d.sh` names it, so a
 new dependency of a kept library fails the build rather than shipping
-unreviewed. Point `oku3d/reference.env` at the upstream autobuild of the
+unreviewed. `download.sh` does not fetch the source of a stage the
+policy drops for every target, so a host that refuses CI runners for a
+library no build uses - `svn.xvid.org` since 2026-12-13 - cannot fail
+the download step. Point `oku3d/reference.env` at the upstream autobuild of the
 same FFmpeg release when moving to a new one, so the comparison measures
 against the build the player had.
