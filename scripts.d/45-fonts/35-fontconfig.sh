@@ -28,7 +28,7 @@ ffbuild_dockerbuild() {
         -Dtests=disabled
     )
 
-    if [[ $TARGET == linux* || $TARGET == macos* ]]; then
+    if [[ $TARGET == linux* || $TARGET == macos* || $TARGET == android* ]]; then
         myconf+=(
             --sysconfdir=/etc
             --localstatedir=/var

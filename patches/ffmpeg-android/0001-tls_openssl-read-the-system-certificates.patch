@@ -1,0 +1,79 @@
+--- a/libavformat/tls_openssl.c
++++ b/libavformat/tls_openssl.c
+@@ -34,6 +34,8 @@
+ #include <openssl/ssl.h>
+ #include <openssl/err.h>
+ #include <openssl/x509v3.h>
++
++#include <dirent.h>
+ #if HAVE_SYS_TIME_H
+ #include <sys/time.h>
+ #endif
+@@ -702,6 +704,43 @@
+     return ret;
+ }
+ 
++// What the player tells a refused certificate from any other failure by;
++// kept in step with CERTIFICATE_REFUSED in src/video/decoder_backend.rs.
++#define AVERROR_CERTIFICATE_REFUSED FFERRTAG('C','E','R','T')
++
++// Android's own list. It is read file by file: Android names the files by
++// a hash OpenSSL's directory lookup has not used since version 1.0.
++static void load_android_certificates(URLContext *h)
++{
++    TLSContext *c = h->priv_data;
++    // The first directory is the one the system keeps up to date, from
++    // Android 14 on; the second came with it.
++    static const char *const system_ca_dirs[] = {
++        "/apex/com.android.conscrypt/cacerts",
++        "/system/etc/security/cacerts",
++    };
++    int loaded = 0;
++
++    for (int i = 0; i < FF_ARRAY_ELEMS(system_ca_dirs) && !loaded; i++) {
++        struct dirent *entry;
++        DIR *dir = opendir(system_ca_dirs[i]);
++        if (!dir)
++            continue;
++        while ((entry = readdir(dir))) {
++            char path[1024];
++            if (entry->d_name[0] == '.')
++                continue;
++            snprintf(path, sizeof(path), "%s/%s", system_ca_dirs[i], entry->d_name);
++            // One that does not parse is left out, the others count.
++            loaded += SSL_CTX_load_verify_locations(c->ctx, path, NULL) == 1;
++        }
++        closedir(dir);
++    }
++    ERR_clear_error();
++    if (!loaded)
++        av_log(h, AV_LOG_WARNING, "Found none of the system's certificates\n");
++}
++
+ static av_cold int openssl_init_ca_key_cert(URLContext *h)
+ {
+     int ret;
+@@ -714,11 +753,7 @@
+         if (!SSL_CTX_load_verify_locations(c->ctx, s->ca_file, NULL))
+             av_log(h, AV_LOG_ERROR, "SSL_CTX_load_verify_locations %s\n", openssl_get_error(c));
+     } else {
+-        if (!SSL_CTX_set_default_verify_paths(c->ctx)) {
+-            // Only log the failure but do not error out, as this is not fatal
+-            av_log(h, AV_LOG_WARNING, "Failure setting default verify locations: %s\n",
+-                openssl_get_error(c));
+-        }
++        load_android_certificates(h);
+     }
+ 
+     if (s->cert_file) {
+@@ -925,7 +960,10 @@
+             ret = AVERROR(EIO);
+             goto fail;
+         } else if (ret < 0) {
++            int refused = s->verify && SSL_get_verify_result(c->ssl) != X509_V_OK;
+             ret = print_ssl_error(h, ret);
++            if (refused && ret != AVERROR(EAGAIN))
++                ret = AVERROR_CERTIFICATE_REFUSED;
+             goto fail;
+         }
+         c->do_shutdown = 1;

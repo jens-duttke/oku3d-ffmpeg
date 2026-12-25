@@ -3,7 +3,8 @@
 The FFmpeg the [Oku3D](https://oku3d.com) media player ships, built with
 [FFmpeg-Builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds) scripts
 as the `lgpl-oku3d-shared` variant for `win64`, `linux64`,
-`linuxarm64` and `macosarm64`. The branch `oku3d` carries the changes
+`linuxarm64` and `macosarm64`, and for
+[Android](#android). The branch `oku3d` carries the changes
 for every target; upstream is merged into it from its `master`.
 
 ## Why not the upstream LGPL build
@@ -141,6 +142,22 @@ loads on macOS 14 and links only the system and itself
 upstream `linuxarm64` build, as upstream publishes no macOS one.
 `OKU3D_MACOS_LIST=1 oku3d/macos/build.sh macosarm64 lgpl-oku3d-shared
 9.1` prints the stage order and the configure line on any host.
+
+## Android
+
+`androidarm64` is cross-built by `oku3d/android/build.sh` on an x86_64
+Linux host with the NDK r30, for Android 10 and later. Like the macOS
+script it runs the stage scripts in place, with the environment of
+`oku3d/android/env.sh`. No workflow builds it: it is built by hand from
+the FFmpeg commit the other targets were released with and published as a
+release of its own, whose tag starts with `android-`.
+
+The player decodes and exports through MediaCodec. HTTPS goes through
+OpenSSL, and `patches/ffmpeg-android/` holds what only Android needs:
+the system's certificates, which OpenSSL does not find by itself, and an
+error code of its own for a refused one. libc++ is linked in, so the
+libraries need nothing but each other and the system, and they are
+aligned for 16 KB pages.
 
 ## How a build is checked
 

@@ -38,6 +38,12 @@ oku3d_stage_role() {
         [[ $TARGET == win* ]] && echo keep || echo drop
         return
         ;;
+    vapoursynth)
+        # Loaded at run time from an installed VapourSynth, which Android
+        # has none of.
+        [[ $TARGET == android* ]] && echo drop || echo keep
+        return
+        ;;
     x11/*)
         [[ $TARGET == linux* ]] && echo deponly || echo drop
         return
@@ -47,7 +53,7 @@ oku3d_stage_role() {
     case "$key" in
     base|final|libiconv|zlib|gmp|libxml2|openssl|xz|lcms2|brotli|\
     libjxl/libjxl|dav1d|uavs3d|zvbi|libaribcaption|libbluray|libudfread|\
-    gme|openmpt|libogg|vapoursynth|libssh|librist/mbedtls|librist/librist|\
+    gme|openmpt|libogg|libssh|librist/mbedtls|librist/librist|\
     srt|libzmq|snappy|lcevcdec)
         echo keep
         ;;
@@ -85,7 +91,7 @@ oku3d_stage_fetched() {
     local variant="$1" key target
     [[ $variant == *oku3d* ]] || return 0
     key="$(oku3d_stage_key "$2")"
-    for target in win64 linux64 linuxarm64 macosarm64; do
+    for target in win64 linux64 linuxarm64 macosarm64 androidarm64; do
         [[ "$(TARGET="$target" oku3d_stage_role "$key")" != drop ]] && return 0
     done
     return 1

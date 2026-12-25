@@ -30,13 +30,19 @@ ffbuild_dockerbuild() {
         -Denable_tools=false
         -Denable_devtools=false
         -Denable_examples=false
-        -Dbdj_jar=enabled
         -Dfontconfig=enabled
         -Dfreetype=enabled
         -Dlibxml2=enabled
     )
 
-    if [[ $TARGET == win* || $TARGET == linux* || $TARGET == macos* ]]; then
+    # Android has no Java runtime BD-J menus could run in.
+    if [[ $TARGET == android* ]]; then
+        myconf+=( -Dbdj_jar=disabled )
+    else
+        myconf+=( -Dbdj_jar=enabled )
+    fi
+
+    if [[ $TARGET == win* || $TARGET == linux* || $TARGET == macos* || $TARGET == android* ]]; then
         myconf+=(
             --cross-file="${FFBUILD_MESON_CROSS:-/cross.meson}"
         )

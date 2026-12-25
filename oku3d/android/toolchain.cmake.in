@@ -1,0 +1,17 @@
+set(ANDROID_ABI arm64-v8a)
+set(ANDROID_PLATFORM android-@API@)
+set(ANDROID_STL c++_static)
+
+# The NDK's toolchain file sets the flags to nothing unless the cache holds
+# them, so CMake would never look at the environment's.
+set(CMAKE_C_FLAGS "$ENV{CFLAGS}" CACHE STRING "")
+set(CMAKE_CXX_FLAGS "$ENV{CXXFLAGS}" CACHE STRING "")
+set(CMAKE_SHARED_LINKER_FLAGS "$ENV{LDFLAGS}" CACHE STRING "")
+set(CMAKE_MODULE_LINKER_FLAGS "$ENV{LDFLAGS}" CACHE STRING "")
+set(CMAKE_EXE_LINKER_FLAGS "$ENV{LDFLAGS}" CACHE STRING "")
+include("@NDK@/build/cmake/android.toolchain.cmake")
+
+# Find what the earlier stages installed, and nothing the host has.
+list(APPEND CMAKE_FIND_ROOT_PATH "@FFBUILD_PREFIX@")
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)

@@ -18,9 +18,10 @@ ffbuild_dockerdl() {
 }
 
 ffbuild_dockerbuild() {
-    if [[ $TARGET == macos* ]]; then
-        # Makefile.devel names one automake release, and Homebrew keeps
-        # only the newest; its unversioned tools stand in for it.
+    if [[ $TARGET == macos* || $TARGET == android* ]]; then
+        # Makefile.devel names one automake release, which a host building
+        # without the image may not have: Homebrew keeps only the newest.
+        # The unversioned tools stand in for it.
         (unset CC CFLAGS GMAKE && MAKEFLAGS="ACLOCAL=aclocal AUTOMAKE=automake" ./autogen.sh)
     else
         (unset CC CFLAGS GMAKE && ./autogen.sh)
@@ -34,7 +35,7 @@ ffbuild_dockerbuild() {
         --with-pic
     )
 
-    if [[ $TARGET == win* || $TARGET == linux* || $TARGET == macos* ]]; then
+    if [[ $TARGET == win* || $TARGET == linux* || $TARGET == macos* || $TARGET == android* ]]; then
         myconf+=(
             --host="$FFBUILD_TOOLCHAIN"
         )

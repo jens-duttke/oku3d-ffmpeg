@@ -66,6 +66,11 @@ ffbuild_dockerbuild() {
         myconf+=(
             CONFIG=clang
         )
+    elif [[ $TARGET == android* ]]; then
+        myconf+=(
+            CONFIG=clang
+            CC="$CC" CXX="$CXX" LD="$CXX" AR="$AR"
+        )
     else
         echo "Unknown target"
         return -1

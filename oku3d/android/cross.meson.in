@@ -1,0 +1,20 @@
+[binaries]
+c = '@CC@'
+cpp = '@CC@++'
+ar = 'llvm-ar'
+strip = 'llvm-strip'
+pkg-config = 'pkg-config'
+
+# Meson reads no CFLAGS from the environment for the machine it builds
+# for, so the prefix env.sh gives the other build systems is repeated.
+[built-in options]
+c_args = ['-I@FFBUILD_PREFIX@/include']
+cpp_args = ['-I@FFBUILD_PREFIX@/include']
+c_link_args = ['-L@FFBUILD_PREFIX@/lib']
+cpp_link_args = ['-L@FFBUILD_PREFIX@/lib']
+
+[host_machine]
+system = 'android'
+cpu_family = 'aarch64'
+cpu = 'aarch64'
+endian = 'little'

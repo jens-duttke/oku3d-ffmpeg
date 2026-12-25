@@ -66,6 +66,14 @@ ffbuild_dockerbuild() {
             --openssldir=/private/etc/ssl
             darwin64-arm64-cc
         )
+    elif [[ $TARGET == androidarm64 ]]; then
+        # Android keeps its certificates under names OpenSSL does not look
+        # for; patches/ffmpeg-android reads them instead.
+        myconf+=(
+            --openssldir=/system/etc/security
+            android-arm64
+            -D__ANDROID_API__="$OKU3D_ANDROID_API"
+        )
     else
         echo "Unknown target"
         return -1

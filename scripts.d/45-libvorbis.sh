@@ -28,7 +28,7 @@ ffbuild_dockerbuild() {
         --disable-oggtest
     )
 
-    if [[ $TARGET == win* || $TARGET == linux* || $TARGET == macos* ]]; then
+    if [[ $TARGET == win* || $TARGET == linux* || $TARGET == macos* || $TARGET == android* ]]; then
         myconf+=(
             --host="$FFBUILD_TOOLCHAIN"
         )

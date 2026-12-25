@@ -46,13 +46,25 @@ ffbuild_dockerbuild() {
         --disable-proxy
     )
 
-    if [[ $TARGET == win* || $TARGET == linux* || $TARGET == macos* ]]; then
+    if [[ $TARGET == win* || $TARGET == linux* || $TARGET == macos* || $TARGET == android* ]]; then
         myconf+=(
             --host="$FFBUILD_TOOLCHAIN"
         )
     else
         echo "Unknown target"
         return -1
+    fi
+
+    # The capture code for TV cards needs thread cancellation, which Bionic
+    # lacks; FFmpeg uses only the decoder.
+    if [[ $TARGET == android* ]]; then
+        myconf+=( --disable-v4l )
+    fi
+
+    # A cross build cannot run configure's tests of malloc(0), and the
+    # stand-ins it then asks for are no part of the library.
+    if [[ $TARGET == android* ]]; then
+        export ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes
     fi
 
     ./configure "${myconf[@]}"

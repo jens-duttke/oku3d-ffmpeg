@@ -21,8 +21,14 @@ ffbuild_dockerbuild() {
     local myconf=()
     # macOS carries a GSSAPI framework the Linux images do not; it stays
     # out here as it does there, rather than taking Kerberos into FFmpeg.
-    if [[ $TARGET == macos* ]]; then
+    if [[ $TARGET == macos* || $TARGET == android* ]]; then
         myconf+=( -DWITH_GSSAPI=OFF )
+    fi
+
+    # Bionic shows glob's extensions only with the BSD names on; the GNU ones
+    # would bring another strerror_r with them.
+    if [[ $TARGET == android* ]]; then
+        export CFLAGS="$CFLAGS -D_BSD_SOURCE"
     fi
 
     cmake -GNinja -DCMAKE_TOOLCHAIN_FILE="$FFBUILD_CMAKE_TOOLCHAIN" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$FFBUILD_PREFIX" \
